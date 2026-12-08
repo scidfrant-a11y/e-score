@@ -4,11 +4,11 @@ import { homeTeamMock, awayTeamMock } from '@/mocks/teams';
 export type Side = 'home' | 'away';
 export type ActionType =
   | 'FG3' | 'FG2' | 'FT' | 'FG3X' | 'FG2X' | 'FTX'
-  | 'FOUL' | 'OREB' | 'DREB' | 'AST' | 'STL' | 'BLK' | 'TOV' | 'TIMEOUT';
+  | 'OFOUL' | 'DFOUL' | 'OREB' | 'DREB' | 'AST' | 'STL' | 'BLK' | 'TOV' | 'TIMEOUT';
 
 export const ACTION_LABEL: Record<ActionType, string> = {
   FG3: '3分進', FG2: '2分進', FT: '罰球進', FG3X: '3分不進', FG2X: '2分不進', FTX: '罰球不進',
-  FOUL: '犯規', OREB: '進攻籃板', DREB: '防守籃板', AST: '助攻', STL: '抄截', BLK: '火鍋', TOV: '失誤', TIMEOUT: '暫停',
+  OFOUL: '進攻犯規', DFOUL: '防守犯規', OREB: '進攻籃板', DREB: '防守籃板', AST: '助攻', STL: '抄截', BLK: '火鍋', TOV: '失誤', TIMEOUT: '暫停',
 };
 export const POINTS: Partial<Record<ActionType, number>> = { FG3: 3, FG2: 2, FT: 1 };
 
@@ -246,7 +246,7 @@ export default function useGame() {
   const undo = () => setEvents((prev) => prev.slice(1));
   const removeEvent = (id: number) => setEvents((prev) => prev.filter((e) => e.id !== id));
 
-  const stats = useMemo(() => {
+ const stats = useMemo(() => {
     const result: Record<Side, Record<string, PlayerStat>> = { home: {}, away: {} };
     (['home', 'away'] as Side[]).forEach((s) => {
       teams[s].players.forEach((p) => { result[s][p] = emptyStat(); });
@@ -262,7 +262,8 @@ export default function useGame() {
         case 'FG3X': st.fg3a += 1; break;
         case 'FG2X': st.fg2a += 1; break;
         case 'FTX': st.fta += 1; break;
-        case 'FOUL': st.foul += 1; break;
+        case 'OFOUL':
+        case 'DFOUL': st.foul += 1; break;
         case 'OREB': st.oreb += 1; break;
         case 'DREB': st.dreb += 1; break;
         case 'AST': st.ast += 1; break;
@@ -278,11 +279,13 @@ export default function useGame() {
   const summary = useMemo(() => {
     const make = (side: Side) => {
       const list = events.filter((e) => e.side === side);
+      const isFoul = (a: ActionType) => a === 'OFOUL' || a === 'DFOUL';
       return {
         score: list.reduce((sum, e) => sum + (POINTS[e.action] ?? 0), 0),
-        fouls: list.filter((e) => e.action === 'FOUL').length,
-        quarterFouls: list.filter((e) => e.action === 'FOUL' && e.quarter === quarter).length,
-        timeouts: list.filter((e) => e.action === 'TIMEOUT').length,
+        fouls: list.filter((e) => isFoul(e.action)).length,
+        // 依籃球規則，僅「防守犯規」計入本節團犯（加罰）
+        quarterFouls: list.filter((e) => isFoul(e.action) && e.quarter === quarter).length,
+timeouts: list.filter((e) => e.action === 'TIMEOUT').length,
       };
     };
     return { home: make('home'), away: make('away') };

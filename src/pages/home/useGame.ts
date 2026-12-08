@@ -24,7 +24,7 @@ export interface GameEvent {
 
 export interface PlayerStat {
   pts: number; fg3: number; fg3a: number; fg2: number; fg2a: number; ft: number; fta: number;
-  foul: number; oreb: number; dreb: number; ast: number; stl: number; blk: number; tov: number;
+  foul: number; ofoul: number; dfoul: number; oreb: number; dreb: number; ast: number; stl: number; blk: number; tov: number;
 }
 
 export type TeamTheme = 'light' | 'dark';
@@ -56,7 +56,7 @@ export const formatPlayTime = (ms: number) => {
 };
 
 const emptyStat = (): PlayerStat => ({
-  pts: 0, fg3: 0, fg3a: 0, fg2: 0, fg2a: 0, ft: 0, fta: 0, foul: 0, oreb: 0, dreb: 0, ast: 0, stl: 0, blk: 0, tov: 0,
+  pts: 0, fg3: 0, fg3a: 0, fg2: 0, fg2a: 0, ft: 0, fta: 0, foul: 0, ofoul: 0, dfoul: 0, oreb: 0, dreb: 0, ast: 0, stl: 0, blk: 0, tov: 0,
 });
 
 const defaultTeams = (): Record<Side, TeamConfig> => ({
@@ -262,8 +262,8 @@ export default function useGame() {
         case 'FG3X': st.fg3a += 1; break;
         case 'FG2X': st.fg2a += 1; break;
         case 'FTX': st.fta += 1; break;
-        case 'OFOUL':
-        case 'DFOUL': st.foul += 1; break;
+        case 'OFOUL': st.ofoul += 1; st.foul += 1; break;
+        case 'DFOUL': st.dfoul += 1; st.foul += 1; break;
         case 'OREB': st.oreb += 1; break;
         case 'DREB': st.dreb += 1; break;
         case 'AST': st.ast += 1; break;

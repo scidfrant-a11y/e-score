@@ -22,7 +22,8 @@ const groups: { title: string; items: { a: ActionType; label: string; tone: stri
     { a: 'TOV', label: '失誤', tone: 'bg-secondary-100 text-secondary-900 hover:bg-secondary-200' },
   ] },
   { title: '犯規', items: [
-    { a: 'FOUL', label: '犯規', tone: 'bg-secondary-500 text-background-50 hover:bg-secondary-600' },
+    { a: 'OFOUL', label: '進攻犯規', tone: 'bg-secondary-500 text-background-50 hover:bg-secondary-600' },
+    { a: 'DFOUL', label: '防守犯規', tone: 'bg-secondary-700 text-background-50 hover:bg-secondary-800' },
   ] },
 ];
 
@@ -41,7 +42,8 @@ export default function ActionPad({ g }: { g: GameApi }) {
           <p className="text-xs text-foreground-600 mb-1.5">{grp.title}</p>
           <div className="grid grid-cols-3 gap-2">
             {grp.items.map((it) => {
-              const off = disabled && !(it.a === 'FOUL' && sel?.player === '團隊');
+              const isFoul = it.a === 'OFOUL' || it.a === 'DFOUL';
+              const off = disabled && !(isFoul && sel?.player === '團隊');
               return (
                 <button
                   key={it.a}

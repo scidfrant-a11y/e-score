@@ -4,11 +4,11 @@ import { homeTeamMock, awayTeamMock } from '@/mocks/teams';
 export type Side = 'home' | 'away';
 export type ActionType =
   | 'FG3' | 'FG2' | 'FT' | 'FG3X' | 'FG2X' | 'FTX'
-  | 'OFOUL' | 'DFOUL' | 'OREB' | 'DREB' | 'AST' | 'STL' | 'BLK' | 'TOV' | 'TIMEOUT';
+  | 'OFOUL' | 'DFOUL' | 'VIOLATION' | 'OREB' | 'DREB' | 'AST' | 'STL' | 'BLK' | 'TOV' | 'TIMEOUT';
 
 export const ACTION_LABEL: Record<ActionType, string> = {
   FG3: '3分進', FG2: '2分進', FT: '罰球進', FG3X: '3分不進', FG2X: '2分不進', FTX: '罰球不進',
-  OFOUL: '進攻犯規', DFOUL: '防守犯規', OREB: '進攻籃板', DREB: '防守籃板', AST: '助攻', STL: '抄截', BLK: '火鍋', TOV: '失誤', TIMEOUT: '暫停',
+  OFOUL: '進攻犯規', DFOUL: '防守犯規', VIOLATION: '違例', OREB: '進攻籃板', DREB: '防守籃板', AST: '助攻', STL: '抄截', BLK: '火鍋', TOV: '失誤', TIMEOUT: '暫停',
 };
 export const POINTS: Partial<Record<ActionType, number>> = { FG3: 3, FG2: 2, FT: 1 };
 
@@ -24,7 +24,7 @@ export interface GameEvent {
 
 export interface PlayerStat {
   pts: number; fg3: number; fg3a: number; fg2: number; fg2a: number; ft: number; fta: number;
-  foul: number; ofoul: number; dfoul: number; oreb: number; dreb: number; ast: number; stl: number; blk: number; tov: number;
+  foul: number; ofoul: number; dfoul: number; vio: number; oreb: number; dreb: number; ast: number; stl: number; blk: number; tov: number;
 }
 
 export type TeamTheme = 'light' | 'dark';
@@ -56,7 +56,7 @@ export const formatPlayTime = (ms: number) => {
 };
 
 const emptyStat = (): PlayerStat => ({
-  pts: 0, fg3: 0, fg3a: 0, fg2: 0, fg2a: 0, ft: 0, fta: 0, foul: 0, ofoul: 0, dfoul: 0, oreb: 0, dreb: 0, ast: 0, stl: 0, blk: 0, tov: 0,
+  pts: 0, fg3: 0, fg3a: 0, fg2: 0, fg2a: 0, ft: 0, fta: 0, foul: 0, ofoul: 0, dfoul: 0, vio: 0, oreb: 0, dreb: 0, ast: 0, stl: 0, blk: 0, tov: 0,
 });
 
 const defaultTeams = (): Record<Side, TeamConfig> => ({
@@ -270,6 +270,7 @@ export default function useGame() {
         case 'STL': st.stl += 1; break;
         case 'BLK': st.blk += 1; break;
         case 'TOV': st.tov += 1; break;
+        case 'VIOLATION': st.vio += 1; st.tov += 1; break;
         default: break;
       }
     });
